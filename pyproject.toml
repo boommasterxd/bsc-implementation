@@ -1,0 +1,78 @@
+[project]
+name = "bsc-implementation"
+version = "0.1.0"
+description = "Point Maze experiments for anomaly-driven reinforcement learning"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "gymnasium-robotics==1.4.2",
+    "stable-baselines3==2.9.2",
+    "torch==2.15.0",
+]
+
+[project.optional-dependencies]
+cpu = ["torch"]
+rocm = [
+    "torch[device-gfx1151]==2.15.0+rocm10.2.0; sys_platform == 'linux'",
+    "amd-torch-device-gfx1151; sys_platform == 'linux'",
+    "amd-torch-device-gfx115x; sys_platform == 'linux'",
+    "triton; sys_platform == 'linux'",
+    "rocm[device-gfx1151,libraries]; sys_platform == 'linux'",
+    "rocm-sdk-core; sys_platform == 'linux'",
+    "rocm-sdk-libraries; sys_platform == 'linux'",
+    "rocm-sdk-device-gfx1151; sys_platform == 'linux'",
+]
+xpu = ["torch", "triton-xpu"]
+cuda = ["torch==2.15.0+cu132"]
+
+[dependency-groups]
+dev = ["ruff"]
+
+[tool.uv]
+# These are the official standalone builds missing from uv's bundled Python list.
+python-downloads-json-url = "python-downloads.json"
+conflicts = [[{ extra = "cpu" }, { extra = "rocm" }, { extra = "xpu" }, { extra = "cuda" }]]
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]
+required-environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "amd-rocm", extra = "rocm", marker = "sys_platform == 'linux'" },
+    { index = "pytorch-xpu", extra = "xpu" },
+    { index = "pytorch-cuda", extra = "cuda" },
+]
+# The ROCm Torch wheel requests these transitive runtime packages.
+amd-torch-device-gfx1151 = { index = "amd-rocm" }
+amd-torch-device-gfx115x = { index = "amd-rocm" }
+rocm = { index = "amd-rocm" }
+triton = [{ index = "amd-rocm", extra = "rocm", marker = "sys_platform == 'linux'" }]
+triton-xpu = { index = "pytorch-xpu" }
+rocm-sdk-core = { index = "amd-rocm" }
+rocm-sdk-libraries = { index = "amd-rocm" }
+rocm-sdk-device-gfx1151 = { index = "amd-rocm" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cuda"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-xpu"
+url = "https://download.pytorch.org/whl/xpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "amd-rocm"
+url = "https://stable.repo.amd.com/rocm/whl-next/"
+explicit = true

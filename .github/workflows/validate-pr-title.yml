@@ -1,0 +1,20 @@
+name: Validate PR Title
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+permissions: {}
+jobs:
+  title:
+    name: Validate PR Title
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    env:
+      TITLE: ${{ github.event.pull_request.title }}
+    steps:
+      - run: |
+          if ! [[ "$TITLE" =~ ^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([[:alnum:]_./-]+\))?\!?\:\ [^[:space:]].*$ ]]; then
+            echo "Use an English Conventional Commit title." >&2
+            exit 1
+          fi

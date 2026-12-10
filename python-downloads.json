@@ -1,0 +1,36 @@
+{
+  "cpython-3.14.11-linux-x86_64-gnu": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "linux",
+    "libc": "gnu",
+    "major": 3,
+    "minor": 14,
+    "patch": 11,
+    "prerelease": "",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.14.11%2B20261208-x86_64-unknown-linux-gnu-install_only.tar.gz",
+    "sha256": "042d35ca441d37afc253fd45f4fd73304b76f37f7d94029d6d40811ba0fee144",
+    "variant": null,
+    "build": "20261208"
+  },
+  "cpython-3.14.11-windows-x86_64-none": {
+    "name": "cpython",
+    "arch": {
+      "family": "x86_64",
+      "variant": null
+    },
+    "os": "windows",
+    "libc": "none",
+    "major": 3,
+    "minor": 14,
+    "patch": 11,
+    "prerelease": "",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.14.11%2B20261208-x86_64-pc-windows-msvc-install_only.tar.gz",
+    "sha256": "4e132ba11ce0c74f79a6863a4d865c79ef17a4a8b5379b1732869af916b5ce49",
+    "variant": null,
+    "build": "20261208"
+  }
+}

@@ -1,0 +1,74 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  scope:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      change: ${{ steps.diff.outputs.change }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --no-renames --name-only -z "$BASE...$HEAD" > "$RUNNER_TEMP/paths"
+          change=empty
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              docs/*) if [[ "$change" == empty ]]; then change=docs; fi ;;
+              *) change=code ;;
+            esac
+          done < "$RUNNER_TEMP/paths"
+          if [[ "$change" == empty ]]; then change=code; fi
+          echo "change=$change" >> "$GITHUB_OUTPUT"
+  quality:
+    needs: scope
+    if: needs.scope.outputs.change == 'code'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.14'
+          enable-cache: true
+          save-cache: false
+          cache-suffix: python-cpu-v1
+          cache-dependency-glob: |
+            uv.lock
+            pyproject.toml
+            .python-version
+            python-downloads.json
+      - run: uv sync --locked --extra cpu
+      - run: uv run --locked --extra cpu ruff check .
+      - run: uv run --locked --extra cpu ruff format --check .
+  gate:
+    name: CI
+    if: always()
+    needs: [scope, quality]
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    env:
+      SCOPE_RESULT: ${{ needs.scope.result }}
+      CHANGE: ${{ needs.scope.outputs.change }}
+      QUALITY: ${{ needs.quality.result }}
+    steps:
+      - run: |
+          case "$SCOPE_RESULT:$CHANGE:$QUALITY" in
+            success:docs:skipped|success:code:success) exit 0 ;;
+            *) echo "Required CI jobs did not succeed" >&2; exit 1 ;;
+          esac
