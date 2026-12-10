@@ -1,0 +1,32 @@
+name: Prepare CPU dependencies
+description: Restore the compatible uv package cache and install locked CPU dependencies
+outputs:
+  cache-path:
+    value: ${{ steps.cache-info.outputs.path }}
+  cache-prefix:
+    value: ${{ steps.cache-info.outputs.prefix }}
+  cache-key:
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+  cache-hit:
+    value: ${{ steps.restore.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: '0.13.14'
+        enable-cache: false
+    - id: cache-info
+      shell: bash
+      run: |
+        source /etc/os-release
+        printf 'path=%s\n' "$(uv cache dir)" >> "$GITHUB_OUTPUT"
+        printf 'prefix=bsc-uv-cpu-v1-%s-%s-%s-\n' "$ID" "$VERSION_ID" "$RUNNER_ARCH" >> "$GITHUB_OUTPUT"
+    - id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.cache-info.outputs.path }}
+        key: ${{ steps.cache-info.outputs.prefix }}${{ hashFiles('uv.lock', 'pyproject.toml', '.python-version', 'python-downloads.json', '.github/actions/uv-cpu/action.yml') }}
+        restore-keys: ${{ steps.cache-info.outputs.prefix }}
+    - shell: bash
+      run: uv sync --locked --extra cpu
