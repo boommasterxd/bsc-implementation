@@ -1,0 +1,25 @@
+name: Cache lifecycle
+on:
+  pull_request_target:
+    types: [closed]
+  workflow_run:
+    workflows: [CI, Validate PR Title, Warm dependency cache, CodeQL, Dependency Graph, Dependabot Updates]
+    types: [completed]
+permissions: {}
+jobs:
+  cleanup:
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: Retire eligible caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/cache-lifecycle/run.cjs .github/cache-lifecycle/policy.json

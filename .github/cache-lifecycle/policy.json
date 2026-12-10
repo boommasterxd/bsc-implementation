@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "repository": "boommasterxd/bsc-implementation",
+  "defaultBranch": "main",
+  "producerWorkflows": [
+    {
+      "name": "Warm dependency cache",
+      "path": ".github/workflows/warm-dependency-cache.yml",
+      "job": "warm"
+    }
+  ],
+  "producerInputs": [
+    "uv.lock",
+    "pyproject.toml",
+    ".python-version",
+    "python-downloads.json",
+    ".github/actions/uv-cpu/action.yml",
+    ".github/cache-lifecycle/",
+    ".github/workflows/warm-dependency-cache.yml",
+    ".github/workflows/ci.yml"
+  ],
+  "families": {
+    "uv-cpu": "bsc-uv-cpu-v1-"
+  },
+  "codeqlWorkflows": [
+    { "name": "CodeQL", "path": "dynamic/github-code-scanning/codeql" },
+    { "name": "Push on main", "path": "dynamic/github-code-scanning/codeql" }
+  ],
+  "retiredPrefixes": [
+    {
+      "prefix": "setup-uv-2-x86_64-unknown-linux-gnu-ubuntu-26.04-unknown-",
+      "replacement": "uv-cpu"
+    },
+    {
+      "prefix": "setup-uv-2-x86_64-pc-windows-msvc-windows-2025-unknown-",
+      "replacement": "uv-cpu"
+    }
+  ]
+}
